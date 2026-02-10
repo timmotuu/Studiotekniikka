@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Äänitekniikka - Master Class</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --sidebar-bg: #181818;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #deff9a; /* Lime */
+            --accent-dim: #aacc78;
+            --border: #333;
+            --card-bg: #222;
+            --code-bg: #000;
+            --danger: #ff6b6b;
+            --info: #3498db;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        /* SIDEBAR NAVIGATION */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .nav-links { list-style: none; }
+        .nav-item { margin-bottom: 5px; }
+
+        .nav-link {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover { background-color: rgba(255, 255, 255, 0.05); color: #fff; }
+        .nav-link.active { background-color: rgba(222, 255, 154, 0.1); color: #fff; border-left-color: var(--accent); }
+        .nav-link i { margin-right: 10px; width: 20px; text-align: center; color: var(--accent); }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 40px 60px;
+            scroll-behavior: smooth;
+        }
+
+        .section {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease-in-out;
+            padding-bottom: 150px;
+        }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TYPOGRAPHY */
+        h1 { font-size: 36px; color: #fff; margin-bottom: 20px; border-left: 5px solid var(--accent); padding-left: 20px; }
+        h2 { font-size: 26px; color: var(--accent); margin-top: 60px; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        h3 { font-size: 20px; color: #fff; margin-top: 35px; margin-bottom: 15px; font-weight: 700; }
+        h4 { font-size: 16px; color: var(--accent-dim); margin-top: 25px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        p, li { margin-bottom: 15px; font-size: 16px; color: #ccc; text-align: justify; }
+        strong { color: #fff; font-weight: 600; }
+        ul, ol { padding-left: 25px; margin-bottom: 25px; }
+        li { margin-bottom: 8px; }
+
+        /* CARDS & BOXES */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        .card:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
+
+        .info-box {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid var(--info);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .alert-box {
+            background-color: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .formula-box {
+            background: #000;
+            border: 1px solid var(--border);
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--accent);
+            font-size: 1.2em;
+            border-radius: 8px;
+        }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; margin: 25px 0; background: var(--card-bg); border-radius: 8px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+        th { background-color: #333; color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 14px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: rgba(255,255,255,0.02); }
+
+        /* VISUALIZERS & GRAPHS */
+        .diagram-box {
+            background: #1a1a1a; border: 1px solid #444; padding: 20px; border-radius: 8px;
+            min-height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 20px 0;
+        }
+        
+        .adsr-graph { width: 100%; height: 150px; display: flex; align-items: flex-end; gap: 2px; }
+        .adsr-segment { height: 100%; background: linear-gradient(to top, rgba(222, 255, 154, 0.2), var(--accent)); flex: 1; position: relative; border-right: 1px dashed #333; }
+        .adsr-segment::after { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #fff; content: attr(data-label); font-weight: bold;}
+
+        /* POLAR PATTERNS */
+        .polar-grid { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; margin: 30px 0; }
+        .polar-card { text-align: center; width: 160px; }
+        .polar-img { width: 120px; height: 120px; border: 2px solid #555; border-radius: 50%; margin: 0 auto 15px; background: #000; position: relative; }
+        
+        .p-omni::after { content:''; position: absolute; top:15px; bottom:15px; left:15px; right:15px; border: 3px solid var(--accent); border-radius:50%; }
+        .p-cardioid::after { content:'❤'; position: absolute; top:45%; left:50%; transform:translate(-50%,-50%) rotate(180deg); color:var(--accent); font-size:80px; }
+        .p-figure8::after { content:'8'; position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--accent); font-size:80px; font-family: serif; font-weight: bold; }
+        .p-shotgun::after { content:''; position: absolute; top:10px; bottom:10px; left:50px; right:50px; background:var(--accent); border-radius: 20px; } 
+
+        /* GLOSSARY LIST */
+        .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .glossary-item { background: #1f1f1f; padding: 15px; border-radius: 6px; border-left: 3px solid var(--accent); }
+        .glossary-term { color: var(--accent); font-weight: bold; font-family: 'JetBrains Mono', monospace; display: block; margin-bottom: 5px; font-size: 1.1em; border-bottom: 1px solid #333; padding-bottom: 5px;}
+
+        /* PROGRESS TRACKER */
+        .tracker-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; background: transparent; }
+        .tracker-table td { background: #1e1e1e; border: none; padding: 20px; border-top: 1px solid #333; border-bottom: 1px solid #333; vertical-align: middle; }
+        .tracker-table tr td:first-child { border-left: 5px solid #555; border-radius: 6px 0 0 6px; width: 40%; }
+        .tracker-table tr td:last-child { border-right: 1px solid #333; border-radius: 0 6px 6px 0; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; display: inline-block; min-width: 80px; text-align: center;}
+        /* Green - Done */
+        .status-done { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        /* Red - Pending (Not used in updated section, but kept for future) */
+        .status-pending { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        /* Yellow - In Progress (NEW) */
+        .status-inprogress { background: rgba(241, 196, 15, 0.2); color: #f1c40f; border: 1px solid #f1c40f; }
+
+        /* STUDIO ROUTING DIAGRAM (UPDATED) */
+        .routing-block {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .routing-title {
+            color: var(--accent);
+            text-transform: uppercase;
+            font-weight: 800;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .routing-title i { margin-right: 10px; }
+        
+        .routing-flow {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .sub-routing {
+            border-left: 2px dashed #444;
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        .sub-label {
+            color: #888; font-size: 12px; font-weight: bold; margin-bottom: 5px; display: block; text-transform: uppercase;
+        }
+
+        .r-node {
+            background: #252525;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            border: 1px solid #555;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+            min-width: 100px;
+        }
+        .r-node.hw { border-color: var(--info); color: var(--info); } /* Hardware */
+        .r-node.sw { border-color: var(--danger); color: var(--danger); } /* Software */
+        .r-node.patch { border-color: var(--warning); color: var(--warning); } /* Patchbay */
+        .r-node.track { border-color: var(--success); color: var(--success); } /* Tracks */
+        .r-arrow { color: #666; font-size: 18px; margin: 0 5px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGAATIO -->
+    <nav class="sidebar">
+        <div class="logo">Studiotekniikka <br><span style="font-size: 12px; color: #888; font-weight: 400;">Stereotekniikat</span></div>
+        <ul class="nav-links">
+            <li class="nav-item"><a class="nav-link active" onclick="showSection('dashboard')"><i class="fa-solid fa-list-check"></i> Tehtävät & Status</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('physics')"><i class="fa-solid fa-wave-square"></i> 1. Fysiikka & Teoria</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('mics')"><i class="fa-solid fa-microphone-lines"></i> 2. Mikrofonit & Stereo</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('connections')"><i class="fa-solid fa-plug"></i> 3. Kytkennät & DI</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('digital')"><i class="fa-solid fa-server"></i> 4. Digitaalinen Ääni</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('monitoring')"><i class="fa-solid fa-headphones"></i> 5. Kuuntelu & PA</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('network')"><i class="fa-solid fa-network-wired"></i> 6. Dante & Verkot</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="showSection('routing')"><i class="fa-solid fa-route"></i> 7. Signaalireititys</a></li>
+            <li class="nav-item" style="margin-top: 20px;"><a class="nav-link" style="background: #333; color: var(--accent);" onclick="showSection('glossary')"><i class="fa-solid fa-book"></i> SANASTO</a></li>
+        </ul>
+    </nav>
+
+    <!-- SISÄLTÖALUE -->
+    <main class="main-content">
+
+        <!-- DASHBOARD (STATUS) -->
+        <section id="dashboard" class="section active">
+            <h1>Kurssin Tehtävätilanne</h1>
+            <p>Seuranta kurssin pakollisista suorituksista.</p>
+
+            <table class="tracker-table">
+                <tr>
+                    <td style="border-left-color: var(--success);">
+                        <strong>Sellokonsertin Äänitys</strong><br>
+                        <span style="font-size: 13px; color: #888;">Äänitys ja miksaus.</span>
+                    </td>
+                    <td><span class="status-badge status-done">VALMIS</span></td>
+                    <td><span style="color: var(--success);"><i class="fa-solid fa-check"></i> Tehty</span></td>
+                </tr>
+                <tr>
+                    <td style="border-left-color: var(--success);">
+                        <strong>Stereomikitystesti</strong><br>
+                        <span style="font-size: 13px; color: #888;">Blumlein, Mid-Side + Lähimikit (Piano, Torvi, Sello).</span>
+                    </td>
+                    <td><span class="status-badge status-done">VALMIS</span></td>
+                    <td><span style="color: var(--success);"><i class="fa-solid fa-check"></i> Tehty .</span></td>
+                </tr>
+                <tr>
+                    <td style="border-left-color: var(--warning);">
+                        <strong>Signaalireititykset</strong><br>
+                        <span style="font-size: 13px; color: #888;">Kaaviot: Studio, Sali, Teatteri.</span>
+                    </td>
+                    <td><span class="status-badge status-inprogress">Työn alla</span></td>
+                    <td>Kaaviot hahmoteltu Studion osalta (Kohta 7).</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- OSA 1: FYSIIKKA -->
+        <section id="physics" class="section">
+            <h1>1. Fysiikka & Teoria</h1>
+            
+            <h2>Ääni Ilmiönä</h2>
+            <p>Ääni on ilmamolekyylien pientä liikettä, joka syntyy kappaleen värähtelystä. Tämä liike etenee pitkittäisenä aaltoliikkeenä väliaineessa (yleensä ilmassa). Äänilähde voi olla pistemäinen (pieni kaiutin) tai laaja (iso orkesteri).</p>
+            <p>Äänen etenemiseen vaikuttaa väliaine. Vaikka ilma on yleisin, ääni kulkee myös nesteissä ja kiinteissä aineissa. Kiinteässä aineessa etenevää ääntä kutsutaan <strong>runkoääneksi</strong>. Tämä on tärkeää eristämisessä: vaikka ilmaääni eristettäisiin, basso voi edetä rakenteita pitkin (runkoääni) ja muuttua toisessa huoneessa takaisin ilmaääneksi.</p>
+
+            <h2>Verhokäyrä (ADSR)</h2>
+            <p>Kaikki äänet voidaan jakaa ajallisesti neljään vaiheeseen. Tämä on tärkeää ymmärtää kompressoria säädettäessä.</p>
+            <div class="diagram-box">
+                <div class="adsr-graph">
+                    <div class="adsr-segment" style="height: 100%;" data-label="Attack (Aluke)"></div>
+                    <div class="adsr-segment" style="height: 60%; background: linear-gradient(to top, rgba(222, 255, 154, 0.4), var(--accent-dim));" data-label="Decay"></div>
+                    <div class="adsr-segment" style="height: 60%; background: rgba(222, 255, 154, 0.1);" data-label="Sustain (Sointi)"></div>
+                    <div class="adsr-segment" style="height: 0%;" data-label="Release (Lopuke)"></div>
+                </div>
+            </div>
+            <ul>
+                <li><strong>Attack (Aluke):</strong> Äänen syttyminen. Iskuäänet (rummut) syttyvät nopeasti, jousisoittimet hitaasti. Sisältää usein korkeita taajuuksia.</li>
+                <li><strong>Sustain (Sointiosa):</strong> Äänen runko, josta kuullaan sävelkorkeus.</li>
+                <li><strong>Release (Lopuke/Häipymä):</strong> Miten ääni sammuu. Tilantuntu syntyy usein tässä vaiheessa.</li>
+            </ul>
+
+            <h2>Kuuloaisti ja Havaitseminen</h2>
+            <p>Korva on herkkä instrumentti, joka muuntaa mekaanisen värähtelyn sähköiseksi hermoimpulssiksi.</p>
+            <ul>
+                <li><strong>Ulkokorva:</strong> Kerää äänen ja auttaa paikallistamaan suunnan.</li>
+                <li><strong>Välikorva:</strong> Kuuloluut (vasara, alasin, jalustin) vahvistavat signaalia ja sovittavat impedanssin ilmasta nesteeseen.</li>
+                <li><strong>Sisäkorva (Simpukka):</strong> Basilaarikalvo värähtelee ja aistinsolut muuttavat liikkeen sähköksi.</li>
+            </ul>
+            <p><strong>Vakioäänekkyys (Fletcher-Munson):</strong> Korva ei ole lineaarinen mikrofoni. Hiljaisilla voimakkuuksilla emme kuule bassoja ja diskantteja hyvin. Siksi musiikki kuulostaa "tuhdimmalta" kovempaa soitettaessa.</p>
+
+            <h2>Huoneakustiikka: RT60</h2>
+            <p>RT60 (Reverberation Time) kertoo, kuinka kauan kestää, että ääni vaimenee 60 desibeliä sen loputtua.</p>
+            <ul>
+                <li><strong>Lyhyt RT60 (< 0.5s):</strong> Studiokopit, puhetilat. Kuiva soundi.</li>
+                <li><strong>Pitkä RT60 (> 2.0s):</strong> Kirkot, konserttisalit. Märkä soundi, joka tukee akustisia soittimia mutta puurouttaa nopean rytmimusiikin.</li>
+            </ul>
+
+            <h2>Vaihe (Phase) - Kriittinen käsite</h2>
+            <p>Vaihe kuvaa aallon sijaintia syklissä. Kahden aallon summautuminen riippuu niiden vaihe-erosta.</p>
+            
+            <div class="card-grid">
+                <div class="card" style="border-color: var(--info);">
+                    <h3>1. Vaiheen Kääntö (Polarity Flip)</h3>
+                    <p>Sähköinen toimenpide. Signaalin napaisuus (+/-) käännetään. Käytetään esim. virvelin alamikissä, koska kalvo liikkuu suhteessa mikkiin eri suuntaan kuin ylämikissä.</p>
+                    <div class="diagram-box" style="min-height: 100px;">
+                        <svg width="200" height="60"><path d="M0,30 Q25,-20 50,30 T100,30" fill="none" stroke="#fff" stroke-width="2"/><path d="M0,30 Q25,80 50,30 T100,30" fill="none" stroke="var(--info)" stroke-width="2" stroke-dasharray="4"/></svg>
+                    </div>
+                </div>
+                <div class="card" style="border-color: var(--danger);">
+                    <h3>2. Vaihevirhe (Phase Shift)</h3>
+                    <p>Johtuu aikaerosta (etäisyydestä). Jos ääni saapuu toiseen mikkiin 1ms myöhemmin, syntyy <strong>Kampasuodin (Comb Filter)</strong>. Taajuusvasteeseen tulee kuoppia ja ääni ohenee. Tätä ei voi korjata vaiheenkäännöllä, vaan mikkejä pitää siirtää.</p>
+                    <div class="diagram-box" style="min-height: 100px;">
+                        <svg width="200" height="60"><path d="M0,30 Q25,-20 50,30 T100,30" fill="none" stroke="#fff" stroke-width="2"/><path d="M20,30 Q45,-20 70,30 T120,30" fill="none" stroke="var(--danger)" stroke-width="2"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Keskeiset Suureet</h2>
+            <div class="formula-box">
+                λ (Aallonpituus) = 343 / Taajuus (Hz)
+            </div>
+            <p><strong>343 m/s</strong> on äänen nopeus. Tämä kaava on akustoinnin perusta:</p>
+            <ul>
+                <li><strong>100 Hz (Basso):</strong> λ = 3,4 metriä. Aalto on niin pitkä, että se menee ohuista seinistä läpi ja kiertää esteet.</li>
+                <li><strong>10 kHz (Diskantti):</strong> λ = 3,4 cm. Aalto on lyhyt ja heikko. Se pysähtyy jo verhoon tai vaatteisiin.</li>
+            </ul>
+
+            <h2>Desibelit (dB)</h2>
+            <p>Desibeli on suhdeluku. Aina pitää tietää mihin verrataan.</p>
+            <ul>
+                <li><strong>dB SPL:</strong> Akustinen äänenpaine. (Kuulokynnys 0 dB, Kipukynnys 120 dB).</li>
+                <li><strong>dBFS:</strong> Digitaalinen mittari DAWissa. <strong>0 dBFS on katto</strong>. Sen yli menevä ääni leikkautuu (Digital Clipping). Tähdätään n. -18 dBFS.</li>
+                <li><strong>dBu:</strong> Analoginen jännite (+4 dBu = Pro Line Level).</li>
+            </ul>
+        </section>
+
+        <!-- OSA 2: MIKROFONIT -->
+        <section id="mics" class="section">
+            <h1>2. Mikrofonit & Stereotekniikka</h1>
+
+            <h2>Suuntakuviot (Kuvien kera)</h2>
+            <div class="polar-grid">
+                <div class="polar-card">
+                    <div class="polar-img p-omni"></div>
+                    <strong>Pallo (Omni)</strong>
+                    <p style="font-size:12px">Paine-elementti. Kuulee joka suunnan. Ei proximity-efektiä. Luonnollinen basso.</p>
+                </div>
+                <div class="polar-card">
+                    <div class="polar-img p-cardioid"></div>
+                    <strong>Hertta (Cardioid)</strong>
+                    <p style="font-size:12px">Painegradientti. Vaimentaa takaa. Yleisin live-mikki. Basso korostuu läheltä.</p>
+                </div>
+                <div class="polar-card">
+                    <div class="polar-img p-figure8"></div>
+                    <strong>Kahdeksikko</strong>
+                    <p style="font-size:12px">Sivut kuolleet. Poimii edestä ja takaa. Voimakkain proximity-efekti.</p>
+                </div>
+                <div class="polar-card">
+                    <div class="polar-img p-shotgun"></div>
+                    <strong>Haulikko (Lobar)</strong>
+                    <p style="font-size:12px">Erittäin suuntaava. Elokuvat ja TV.</p>
+                </div>
+            </div>
+
+            <h2>Stereotekniikat (Kattava)</h2>
+            
+            <div class="card-grid">
+                <div class="card" style="border-color: var(--accent);">
+                    <h3>Blumlein Pair</h3>
+                    <p><strong>Mikit:</strong> 2x Kahdeksikko (Figure-8).</p>
+                    <p><strong>Asettelu:</strong> 90° kulma, kapselit päällekkäin.</p>
+                    <p><strong>Kuva:</strong> Poimii äänen edestä ja takaa (360°). Erittäin realistinen tilavaikutelma. Vaatii hyvän akustiikan, koska poimii myös huoneen takaa.</p>
+                    <div class="diagram-box" style="height:180px;">
+                        <!-- SVG Blumlein visualisointi -->
+                        <svg viewBox="0 0 200 150">
+                            <!-- Horizontal Figure 8 -->
+                            <path d="M100,75 C70,75 70,35 100,35 C130,35 130,75 100,75 C130,75 130,115 100,115 C70,115 70,75 100,75" fill="none" stroke="var(--accent)" stroke-width="3" transform="rotate(45, 100, 75)"/>
+                            <!-- Vertical Figure 8 -->
+                            <path d="M100,75 C70,75 70,35 100,35 C130,35 130,75 100,75 C130,75 130,115 100,115 C70,115 70,75 100,75" fill="none" stroke="var(--accent-dim)" stroke-width="3" transform="rotate(-45, 100, 75)"/>
+                            <circle cx="100" cy="75" r="3" fill="#fff"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>XY (Koinsidenssi)</h3>
+                    <p>2x Hertta, 90°, päällekkäin. Täydellinen mono, kapea stereo.</p>
+                    <div class="diagram-box" style="height:180px;">
+                        <svg viewBox="0 0 200 150">
+                            <!-- Cardioid Left -->
+                            <path d="M100,110 Q80,110 70,90 Q60,70 80,60 Q100,50 100,80" fill="none" stroke="var(--accent)" stroke-width="3" transform="rotate(-45, 100, 110)"/>
+                            <!-- Cardioid Right -->
+                            <path d="M100,110 Q120,110 130,90 Q140,70 120,60 Q100,50 100,80" fill="none" stroke="var(--accent-dim)" stroke-width="3" transform="rotate(45, 100, 110)"/>
+                            <!-- Capsules center -->
+                            <circle cx="100" cy="110" r="3" fill="#fff"/>
+                            <text x="100" y="140" text-anchor="middle" fill="#888" font-size="12">90° Kulma</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>ORTF</h3>
+                    <p>2x Hertta, 110°, 17cm väli. "Ihmiskorvat". Luonnollinen.</p>
+                    <div class="diagram-box" style="height:180px;">
+                        <svg viewBox="0 0 200 150">
+                            <!-- Cardioid Left -->
+                            <path d="M70,90 Q50,90 40,70 Q30,50 50,40 Q70,30 70,60" fill="none" stroke="var(--accent)" stroke-width="3" transform="rotate(-55, 70, 90)"/>
+                            <!-- Cardioid Right -->
+                            <path d="M130,90 Q150,90 160,70 Q170,50 150,40 Q130,30 130,60" fill="none" stroke="var(--accent-dim)" stroke-width="3" transform="rotate(55, 130, 90)"/>
+                            <!-- Spacing bar -->
+                            <line x1="70" y1="90" x2="130" y2="90" stroke="#555" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="100" y="110" text-anchor="middle" fill="#888" font-size="12">17cm</text>
+                            <text x="100" y="130" text-anchor="middle" fill="#888" font-size="12">110° Kulma</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>AB (Spaced Pair)</h3>
+                    <p>2x Pallo, etäällä toisistaan. Iso soundi, huono mono (vaihevirheet).</p>
+                    <div class="diagram-box" style="height:180px;">
+                        <svg viewBox="0 0 200 150">
+                            <!-- Omni Left -->
+                            <circle cx="40" cy="75" r="20" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                            <text x="40" y="82" text-anchor="middle" fill="var(--accent)" font-size="24">+</text>
+                            <!-- Omni Right -->
+                            <circle cx="160" cy="75" r="20" fill="none" stroke="var(--accent-dim)" stroke-width="3"/>
+                            <text x="160" y="82" text-anchor="middle" fill="var(--accent-dim)" font-size="24">+</text>
+                            <!-- Distance -->
+                            <line x1="65" y1="75" x2="135" y2="75" stroke="#555" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="100" y="60" text-anchor="middle" fill="#888" font-size="12">40cm - 100cm</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Mid-Side (M/S)</h3>
+                    <p>Hertta (keskelle) + Kahdeksikko (sivuille). Säädettävä leveys miksauksessa.</p>
+                    <div class="diagram-box" style="height:180px;">
+                        <svg viewBox="0 0 200 150">
+                            <!-- Mid (Cardioid pointing up) -->
+                            <path d="M100,90 Q80,90 70,70 Q60,50 100,40 Q140,50 130,70 Q120,90 100,90" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                            <text x="100" y="65" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="bold">MID (Cardioid)</text>
+                            <!-- Side (Figure 8 sideways) -->
+                            <path d="M100,90 C70,90 70,120 100,120 C130,120 130,90 100,90 C70,90 70,60 100,60 C130,60 130,90 100,90" fill="none" stroke="var(--accent-dim)" stroke-width="3" transform="rotate(90, 100, 90) scale(1.2)"/>
+                            <text x="160" y="95" text-anchor="middle" fill="var(--accent-dim)" font-size="12" font-weight="bold">SIDE (Fig-8)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Mikrofonien Sijoittelu (Referenssi)</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Akustinen Kitara</h3>
+                    <p><strong>Tähtää:</strong> Kaulan ja rungon liitoskohtaan (12. nauha). Etäisyys 20-30cm.</p>
+                    <p><strong>Vältä:</strong> Suoraan ääniaukkoon (kumisee).</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <rect x="100" y="20" width="80" height="60" rx="20" fill="#333" stroke="#555"/> <!-- Body -->
+                            <circle cx="130" cy="50" r="15" fill="#111"/> <!-- Hole -->
+                            <rect x="20" y="40" width="80" height="20" fill="#444"/> <!-- Neck -->
+                            <line x1="90" y="40" x2="90" y2="60" stroke="#fff" stroke-width="2"/> <!-- 12th fret -->
+                            <circle cx="80" cy="80" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic -->
+                            <line x1="80" y1="80" x2="90" y2="50" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Kitaravahvistin</h3>
+                    <p><strong>Kirkas:</strong> Keskelle kartiota (pölykupin reunaan).</p>
+                    <p><strong>Tumma:</strong> Kartion reunalle.</p>
+                    <p><strong>Mikrofoni:</strong> Dynaaminen (SM57) tai Nauha (Royer 121).</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <rect x="50" y="10" width="100" height="80" fill="#222" stroke="#555"/> <!-- Cab -->
+                            <circle cx="100" cy="50" r="30" fill="#333" stroke="#444"/> <!-- Cone -->
+                            <circle cx="100" cy="50" r="8" fill="#111"/> <!-- Dust cap -->
+                            <!-- Mic Bright -->
+                            <rect x="110" y="60" width="20" height="6" fill="var(--accent)" transform="rotate(-45 110 60)"/>
+                            <text x="140" y="80" fill="var(--accent)" font-size="10">Kirkas</text>
+                            <!-- Mic Dark -->
+                            <rect x="70" y="70" width="20" height="6" fill="var(--accent-dim)" transform="rotate(-45 70 70)"/>
+                            <text x="40" y="90" fill="var(--accent-dim)" font-size="10">Tumma</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Flyygeli (Piano)</h3>
+                    <p><strong>Pop/Rock:</strong> Kaksi herttaa vasaroiden yläpuolelle (20-30cm). Kirkas atakki.</p>
+                    <p><strong>Klassinen:</strong> AB-pari kauemmas (1-2m) rungon kaarteeseen.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <path d="M40,20 L160,20 Q180,20 170,50 Q160,90 100,90 L40,90 Z" fill="#222" stroke="#555"/> <!-- Piano body -->
+                            <rect x="40" y="20" width="30" height="70" fill="#fff"/> <!-- Keys area -->
+                            <circle cx="80" cy="40" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic 1 -->
+                            <circle cx="120" cy="60" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic 2 -->
+                            <text x="80" y="30" fill="var(--accent)" font-size="10">Pop/Rock</text>
+                            <circle cx="160" cy="80" r="5" fill="none" stroke="var(--info)" stroke-width="2"/> <!-- Classical -->
+                            <text x="160" y="95" fill="var(--info)" font-size="10">Klassinen</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Rummut (Overhead)</h3>
+                    <p><strong>Tekniikka:</strong> Usein AB (leveä) tai XY (keskellä).</p>
+                    <p><strong>Tärkeää:</strong> Mittaa etäisyys virvelin keskipisteestä molempiin mikkeihin samaksi. Tämä estää virvelin vaihevirheen ja "muljuvan" soundin.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <circle cx="100" cy="70" r="15" fill="#444" stroke="#fff" stroke-width="1"/> <!-- Snare -->
+                            <text x="100" y="75" text-anchor="middle" fill="#fff" font-size="8">SD</text>
+                            <circle cx="50" cy="30" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- OH L -->
+                            <circle cx="150" cy="30" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- OH R -->
+                            <line x1="100" y1="70" x2="50" y2="30" stroke="var(--info)" stroke-width="1" stroke-dasharray="3"/>
+                            <line x1="100" y1="70" x2="150" y2="30" stroke="var(--info)" stroke-width="1" stroke-dasharray="3"/>
+                            <text x="100" y="50" text-anchor="middle" fill="var(--info)" font-size="10">x = x</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Laulu (Vocals)</h3>
+                    <p><strong>Etäisyys:</strong> n. 15-20cm (Vaaksan mitta).</p>
+                    <p><strong>Pop-filtteri:</strong> Aina pakollinen kondensaattorimikille.</p>
+                    <p><strong>Kulma:</strong> Mikki hieman yläviistosta (nenän korkeudelta) kohti suuta. Vähentää nasaalisuutta ja avaa kurkkua.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <circle cx="50" cy="50" r="20" fill="#444"/> <!-- Head -->
+                            <path d="M50,60 Q70,60 70,50" fill="none" stroke="#fff" stroke-width="2"/> <!-- Mouth direction -->
+                            <rect x="90" y="30" width="10" height="30" fill="#222" stroke="#fff"/> <!-- Mic -->
+                            <line x1="90" y1="45" x2="70" y2="50" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="110" y="50" fill="var(--accent)" font-size="10">~20cm</text>
+                            <line x1="85" y1="20" x2="85" y2="70" stroke="var(--info)" stroke-width="2"/> <!-- Pop filter -->
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Sähköbasso</h3>
+                    <p><strong>DI (Direct):</strong> Ensisijainen signaali. Puhdas ja selkeä alapää.</p>
+                    <p><strong>Vahvistin:</strong> Tuo luonnetta ja "röyhkeyttä". Mikitä dynaamisella mikillä (esim. RE20, D112) läheltä kartiota.</p>
+                    <p><strong>Miksaus:</strong> Tarkista DI:n ja mikin vaihe!</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <rect x="20" y="20" width="60" height="60" fill="#333" stroke="#555"/> <!-- Amp -->
+                            <circle cx="50" cy="50" r="20" fill="#222"/> <!-- Speaker -->
+                            <rect x="60" y="50" width="20" height="10" fill="var(--accent)" transform="rotate(-20 60 50)"/> <!-- Mic -->
+                            <rect x="120" y="40" width="40" height="20" fill="#111" stroke="var(--info)"/> <!-- DI Box -->
+                            <text x="140" y="55" text-anchor="middle" fill="var(--info)" font-size="10">DI</text>
+                        </svg>
+                    </div>
+                </div>
+                <!-- UUDET KORTIT -->
+                <div class="card">
+                    <h3>Viulu (Violin)</h3>
+                    <p><strong>Sijainti:</strong> Yläpuolella (n. 0.5-1m), tähdättynä F-aukkojen ja tallan väliin.</p>
+                    <p><strong>Vältä:</strong> Liian lähelle tallaa (kireä ääni) tai hengitystä.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <path d="M60,20 Q80,20 80,40 Q90,50 80,60 Q80,80 60,80 Q40,80 40,60 Q30,50 40,40 Q40,20 60,20" fill="#443322" stroke="#665544"/> <!-- Violin Body -->
+                            <rect x="58" y="20" width="4" height="60" fill="#221100"/> <!-- Strings/Neck area -->
+                            <circle cx="100" cy="30" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic -->
+                            <line x1="100" y1="30" x2="70" y2="50" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="120" y="35" fill="var(--accent)" font-size="10">~1m ylhäältä</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Sello (Cello)</h3>
+                    <p><strong>Sijainti:</strong> Edessä (n. 0.5m), tähdättynä tallan alapuolelle.</p>
+                    <p><strong>Vinkki:</strong> Lattian heijastus voi olla hyödyllinen, matto vaimentaa.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <path d="M80,10 Q110,10 110,40 Q120,50 110,60 Q110,90 80,90 Q50,90 50,60 Q40,50 50,40 Q50,10 80,10" fill="#443322" stroke="#665544"/> <!-- Cello Body -->
+                            <rect x="78" y="10" width="4" height="80" fill="#221100"/> <!-- Strings -->
+                            <rect x="130" y="50" width="20" height="8" fill="var(--accent)"/> <!-- Mic -->
+                            <line x1="130" y1="54" x2="100" y2="60" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="140" y="40" fill="var(--accent)" font-size="10">~0.5m edestä</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Vaskipuhaltimet (Brass)</h3>
+                    <p><strong>Sijainti:</strong> 1-2m päässä, <em>hieman sivussa</em> torven suoraan linjasta (Off-axis).</p>
+                    <p><strong>Miksi:</strong> Suoraan edestä äänenpaine on valtava ja ääni voi olla "tukkoinen".</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <path d="M40,40 L80,30 L80,70 L40,60 Z" fill="#D4AF37"/> <!-- Trumpet Bell side view -->
+                            <rect x="20" y="45" width="20" height="10" fill="#D4AF37"/> <!-- Tube -->
+                            <circle cx="130" cy="30" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic Off-axis -->
+                            <line x1="130" y1="30" x2="80" y2="50" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="140" y="35" fill="var(--accent)" font-size="10">Off-axis</text>
+                            <line x1="80" y1="50" x2="150" y2="50" stroke="#555" stroke-width="1" stroke-dasharray="2"/> <!-- Center line -->
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Huilu (Flute)</h3>
+                    <p><strong>Sijainti:</strong> Hieman soittajan yläpuolella, tähdättynä suukappaleen ja sormien väliin.</p>
+                    <p><strong>Vältä:</strong> Suoraan puhallusaukkoon (puhina).</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <rect x="30" y="45" width="140" height="10" rx="5" fill="#C0C0C0"/> <!-- Flute -->
+                            <circle cx="50" cy="50" r="3" fill="#333"/> <!-- Mouth hole -->
+                            <circle cx="50" cy="20" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic -->
+                            <line x1="50" y1="20" x2="60" y2="45" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="60" y="20" fill="var(--accent)" font-size="10">Yläviistosta</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Klarinetti/Oboe</h3>
+                    <p><strong>Sijainti:</strong> Tähdätään sormiin/läppiin, ei kelloon.</p>
+                    <p><strong>Miksi:</strong> Ääni säteilee koko rungosta, kello toistaa vain matalimmat äänet.</p>
+                    <div class="diagram-box" style="height:120px;">
+                        <svg viewBox="0 0 200 100">
+                            <rect x="90" y="10" width="20" height="80" fill="#111"/> <!-- Body -->
+                            <path d="M90,90 L110,90 L120,100 L80,100 Z" fill="#111"/> <!-- Bell -->
+                            <circle cx="60" cy="50" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/> <!-- Mic -->
+                            <line x1="60" y1="50" x2="90" y2="50" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2"/>
+                            <text x="20" y="55" fill="var(--accent)" font-size="10">Runkoon</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OSA 3: KYTKENNÄT -->
+        <section id="connections" class="section">
+            <h1>3. Kytkennät & DI-boksit</h1>
+            <p>Tässä osiossa pureudutaan signaalitien fyysiseen puoleen: kaapeleihin, liittimiin ja DI-bokseihin. Oikein valitut kytkennät ovat häiriöttömän äänen perusta.</p>
+
+            <h2>Liittimet ja Kaapelit: XLR vs. Plugi</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>XLR (Balansoitu)</h3>
+                    <p>Standardiliitin ammattilaitteissa. 3 napaa (Pin 1: Maa, Pin 2: Hot/+, Pin 3: Cold/-). Lukittava liitin.</p>
+                    <p><strong>Miksi käytetään?</strong> Balansoidun kytkennän ansiosta (katso alla) XLR-kaapelia voidaan vetää satoja metrejä ilman hurinaa. Käytetään mikrofoneissa, DI-boksien ulostuloissa ja studiomonitoreissa.</p>
+                </div>
+                <div class="card">
+                    <h3>Plugi / Jakki (TS vs. TRS)</h3>
+                    <p><strong>TS (Tip-Sleeve):</strong> "Monoplugi". 2 napaa. Balansoimaton. Käytetään kitaroissa, bassoissa ja syntikoiden ulostuloissa. Herkkä häiriöille.</p>
+                    <p><strong>TRS (Tip-Ring-Sleeve):</strong> "Stereoplugi". 3 napaa. Voi kuljettaa balansoitua monosignaalia TAI balansoimatonta stereosignaalia (kuulokkeet).</p>
+                </div>
+            </div>
+
+            <h2>Mitä tarkoittaa "Balansoitu signaali"?</h2>
+            <p>Balansoimaton kaapeli (kitara) kuljettaa signaalia yhdessä johtimessa maan sisällä. Kaikki matkalla tarttuva häiriö (sähköjohdot, valot) summautuu suoraan ääneen. Tuloksena rätinää ja hurinaa.</p>
+            <p><strong>Balansoitu kaapeli (XLR) toimii näin:</strong></p>
+            <ol>
+                <li>Signaali lähetetään kahtena kopiona: Alkuperäinen (Hot) ja vaiheenkäännetty (Cold).</li>
+                <li>Matkalla häiriö iskee molempiin johtimiin <strong>samanlaisena</strong>.</li>
+                <li>Vastaanottopäässä (mikseri) Cold-signaalin vaihe käännetään takaisin oikeinpäin.</li>
+                <li><strong>Tulos:</strong> Alkuperäinen ääni summautuu (vahvistuu), mutta häiriö (joka oli molemmissa sama) kumoaa itsensä vastavaiheisena. Tätä kutsutaan CMRR:ksi (Common Mode Rejection Ratio).</li>
+            </ol>
+
+            <div class="diagram-box" style="flex-direction: column; align-items: flex-start;">
+                <div style="margin-bottom: 10px; color: var(--success);"><strong>Matematiikka:</strong> (Signaali + Häiriö) - (-Signaali + Häiriö) = 2x Signaali (Häiriö kumoutuu).</div>
+                <svg width="400" height="60">
+                    <line x1="0" y1="30" x2="400" y2="30" stroke="#555" stroke-width="2"/>
+                    <path d="M0,30 Q20,10 40,30 T80,30" fill="none" stroke="var(--accent)" stroke-width="2"/>
+                    <text x="100" y="55" fill="#aaa" font-size="12">Puhdas signaali ilman häiriötä</text>
+                </svg>
+            </div>
+
+            <h2>DI-Boksi (Direct Injection) - Miksi sitä tarvitaan?</h2>
+            <p>DI-boksi on sovitin, joka ratkaisee kaksi kriittistä ongelmaa kytkettäessä instrumentteja mikseriin:</p>
+            
+            <h3>1. Impedanssisovitus (Z)</h3>
+            <p>Sähkökitaran mikrofoni on <strong>korkeaimpedanssinen (Hi-Z)</strong>, n. 10 000 - 50 000 ohmia. Mikserin mikrofonisisääntulo on <strong>matalaimpedanssinen (Lo-Z)</strong>, n. 1 500 ohmia.</p>
+            <p>Jos kytket kitaran suoraan mikserin mikkilinjaan ilman DI-boksia, impedanssisuhde on väärä. Osa jännitteestä "jää" kitaran omaan sisäiseen vastukseen. <strong>Lopputulos:</strong> Ääni on heikko, tunkkainen ja diskantit katoavat ("Tone sucking").</p>
+            <p><strong>DI-boksi muuttaa impedanssin: Hi-Z &rarr; Lo-Z.</strong></p>
+
+            <h3>2. Balansointi</h3>
+            <p>DI-boksi muuttaa balansoimattoman instrumenttisignaalin (TS) balansoiduksi mikrofonisignaaliksi (XLR). Tämän ansiosta voit vetää kitaran äänen 30 metrin kaukokaapelia pitkin mikserille ilman hurinoita.</p>
+
+            <h2>Aktiivinen vs. Passiivinen DI (Kumpi valitaan?)</h2>
+            <table class="table">
+                <tr>
+                    <th>Ominaisuus</th>
+                    <th>Passiivinen DI</th>
+                    <th>Aktiivinen DI</th>
+                </tr>
+                <tr>
+                    <td><strong>Toimintaperiaate</strong></td>
+                    <td>Muuntaja (Transformer). Ei elektroniikkaa.</td>
+                    <td>Elektroninen esivahvistinpiiri (Op-Amp).</td>
+                </tr>
+                <tr>
+                    <td><strong>Virta</strong></td>
+                    <td>Ei tarvitse virtaa. Toimii magneettisesti.</td>
+                    <td>Vaatii virtaa: Phantom (+48V) tai 9V paristo.</td>
+                </tr>
+                <tr>
+                    <td><strong>Käyttösääntö</strong></td>
+                    <td><strong>Aktiivisille soittimille</strong> (Basso, jossa patteri, Syntikat, Rummut).</td>
+                    <td><strong>Passiivisille soittimille</strong> (Fender Jazz Bass, Piezo-mikit, Rhodes).</td>
+                </tr>
+                <tr>
+                    <td><strong>Perustelu</strong></td>
+                    <td>Passiivinen muuntaja sietää valtavia signaalitasoja säröytymättä. Aktiivisoitin ei tarvitse lisävahvistusta.</td>
+                    <td>Aktiivinen piiri toimii puskurina ja vahvistaa heikkoa signaalia kirkkaasti kuormittamatta mikrofoneja.</td>
+                </tr>
+            </table>
+
+            <div class="info-box">
+                <strong>Hintaero (30€ vs. 200€):</strong> Halvassa passiivi-DI:ssä on pieni ja heikkolaatuinen muuntaja. Se kyllästyy (saturoidu) matalilla taajuuksilla, jolloin basso säröytyy ja ohenee. Kalliissa (esim. Radial JDI) on iso <strong>Jensen-muuntaja</strong>, joka toistaa bassot puhtaasti ja lineaarisesti ilman vaihevirheitä.
+            </div>
+        </section>
+
+        <!-- OSA 4: DIGITAALINEN -->
+        <section id="digital" class="section">
+            <h1>4. Digitaalinen Ääni, Kortit & Mikserit</h1>
+            <p>Digitaalinen ääni on sarja ykkösiä ja nollia, jotka kuvaavat ääniaallon muotoa. Signaalinkäsittely tapahtuu tietokoneessa tai DSP-piireissä.</p>
+
+            <h2>1. Äänikortit (Audio Interfaces)</h2>
+            <p>Äänikortti on tietokoneen ja analogimaailman välinen silta. Se sisältää AD- ja DA-muuntimet.</p>
+            <ul>
+                <li><strong>Sisäinen (PCIe) vs. Ulkoinen (USB/Thunderbolt):</strong> Ulkoinen kortti on yleisin. Se pitää häiriöherkät muuntimet kaukana tietokoneen prosessorista (joka aiheuttaa sähköistä melua). Ammattilaiskorteissa on usein omat DSP-piirit efekteille (esim. UAD, RME).</li>
+                <li><strong>DSP (Digital Signal Processor):</strong> Äänikortin oma prosessori. Se voi pyörittää kaikuja tai kompressoreita ilman, että tietokoneen CPU kuormittuu. Mahdollistaa "nollalatenssin" monitoroinnin efekteillä.</li>
+            </ul>
+
+            <h2>2. Mikserit: Analoginen vs. Digitaalinen</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Analoginen Mikseri</h3>
+                    <p><strong>Toiminta:</strong> Signaali kulkee fyysisesti komponenttien läpi. Jännite muuttuu ääneksi.</p>
+                    <p><strong>Edut:</strong> "Hands-on" (yksi nappi, yksi toiminto), ei kaadu koskaan, ei latenssia.</p>
+                    <p><strong>Haitat:</strong> Vie tilaa, kallis, ei tallennusta (Total Recall), vaatii paljon ulkoisia efektilaitteita.</p>
+                </div>
+                <div class="card">
+                    <h3>Digitaalinen Mikseri</h3>
+                    <p><strong>Toiminta:</strong> Ääni muutetaan heti digitaaliseksi (AD). Prosessointi on laskentaa.</p>
+                    <p><strong>Edut:</strong> Tallennettavat asetukset (Scene Memory), sisäänrakennetut efektit, kompakti koko, etäohjaus iPadilla.</p>
+                    <p><strong>Haitat:</strong> Valikkorakenne voi olla hidas, pieni latenssi (1-2ms), voi kaatua (harvinaista).</p>
+                </div>
+            </div>
+
+            <h2>3. Näytteenottotaajuus & Nyquistin Teoreema</h2>
+            <p><strong>Nyquistin teoreema:</strong> Jotta taajuus voidaan toistaa, näytteenottotaajuuden on oltava vähintään kaksi kertaa suurempi (20 kHz ääni vaatii >40 kHz näytteenoton).</p>
+            <p><strong>Alias-ilmiö:</strong> Jos äänität liian korkeaa ääntä liian hitaalla näytteenotolla, se ei katoa, vaan "peilautuu" vääräksi matalaksi ääneksi. Tämä estetään AD-muuntimen jyrkällä alipäästösuotimella.</p>
+
+            <h2>4. Bittisyvyys & Dynamiikka</h2>
+            <p>Määrittää dynaamisen alueen (hiljaisin vs. kovin ääni). 1 bitti = 6 dB.</p>
+            <ul>
+                <li><strong>16-bit:</strong> 96 dB dynamiikka (CD). Pohjakohina voi kuulua.</li>
+                <li><strong>24-bit:</strong> 144 dB dynamiikka (Studio). <strong>Käytä aina tätä.</strong></li>
+            </ul>
+
+            <h2>5. Puskurimuisti (Buffer Size) ja Latenssi</h2>
+            <p>Tietokone tarvitsee aikaa laskea ääntä. Puskuri on "varasto" äänipaloille.</p>
+            <table class="table">
+                <tr>
+                    <th>Puskurin koko</th>
+                    <th>Latenssi (n.)</th>
+                    <th>Käyttötilanne</th>
+                </tr>
+                <tr>
+                    <td><strong>32 - 64 samples</strong></td>
+                    <td>1 - 3 ms</td>
+                    <td><strong>Äänittäessä.</strong> Vaatii paljon tehoa. Jos kone ei jaksa, kuuluu rätinää.</td>
+                </tr>
+                <tr>
+                    <td><strong>128 - 256 samples</strong></td>
+                    <td>5 - 10 ms</td>
+                    <td><strong>Peruskäyttö.</strong> Hyvä kompromissi.</td>
+                </tr>
+                <tr>
+                    <td><strong>512 - 1024 samples</strong></td>
+                    <td>20 - 50 ms</td>
+                    <td><strong>Miksatessa.</strong> Vakaa toisto, säästää prosessoria. Viive ei haittaa, koska et soita livenä.</td>
+                </tr>
+            </table>
+
+            <div class="info-box" style="border-left-color: var(--accent);">
+                <h3>Logic Pro Bouncing - Asetukset</h3>
+                <p>Kun teet lopullista tiedostoa (Bounce):</p>
+                <ol>
+                    <li><strong>Format:</strong> WAV tai AIFF (Master). MP3 vain demoksi.</li>
+                    <li><strong>Resolution:</strong> 24-bit (jatkokäyttöön) tai 16-bit (CD/Jakelu).</li>
+                    <li><strong>Sample Rate:</strong> 48 kHz (Video) tai 44.1 kHz (Musiikki). Pidä samana kuin projektissa!</li>
+                    <li><strong>Dithering:</strong> PÄÄLLE (Type 1/2), jos tiputat bittisyvyyttä (esim. 24 -> 16). Se peittää kvantisointisärön. POIS, jos pysyt 24-bitissä.</li>
+                    <li><strong>Normalization:</strong> OFF (säilyttää miksauksesi tasot). On (Overload Protection), jos pelkäät säröä.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- OSA 5: KUUNTELU -->
+        <section id="monitoring" class="section">
+            <h1>5. Kuuntelu & PA-Järjestelmät</h1>
+            <p>Tässä osiossa käymme läpi live-äänentoiston perusteet, kaiuttimien erot ja pystytyksen vaiheet.</p>
+
+            <h2>PA-Järjestelmätyypit: Point Source vs. Line Array</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>1. Point Source (Pistelähde)</h3>
+                    <p><strong>Mielikuva:</strong> Taskulamppu. Valo (ääni) lähtee yhdestä pisteestä ja leviää pallomaisesti.</p>
+                    <p><strong>Fysiikka:</strong> Vaimenee <strong>6dB</strong> jokaista matkan tuplaantumista kohti. (Esim. 1m = 100dB, 2m = 94dB, 4m = 88dB).</p>
+                    <p><strong>Käyttö:</strong> Pienet keikat, pubit, treenikämpät. Helppo pystyttää.</p>
+                    <p><strong>Ongelma:</strong> Jotta takariviin kuuluu, eturivissä on oltava tuskallisen lujaa.</p>
+                </div>
+                <div class="card" style="border-color: var(--accent);">
+                    <h3>2. Line Array ("Banaani")</h3>
+                    <p><strong>Mielikuva:</strong> Loisteputki tai Laser. Useita kaiuttimia päällekkäin muodostaa yhtenäisen "äänipatsaan".</p>
+                    <p><strong>Fysiikka:</strong> Vaimenee vain <strong>3dB</strong> matkan tuplaantuessa (lähikentässä). Ääni "kantaa" pidemmälle vähemmällä energiahukalla.</p>
+                    <p><strong>Käyttö:</strong> Festarit, isot salit. Tasaisempi äänenpaine eturivistä takariviin.</p>
+                </div>
+            </div>
+
+            <h2>PA-Laitteiston Pystytys (Checklist)</h2>
+            <p>Oikea järjestys säästää aikaa ja laitteita. Seuraa tätä "Audio Universityn" oppien mukaista kaavaa:</p>
+            <ol>
+                <li><strong>Suunnittelu (Placement):</strong>
+                    <ul>
+                        <li>Sijoita kaiuttimet lavan sivuille, jotta ne eivät peitä näkyvyyttä.</li>
+                        <li><strong>TÄRKEÄÄ:</strong> Sijoita kaiuttimet mikrofonien <em>etupuolelle</em> (kohti yleisöä), jotta vältät kierron (feedback).</li>
+                        <li>Nosta kaiuttimet ylös (telineisiin), jotta ääni menee eturivin päiden yli takariviin.</li>
+                    </ul>
+                </li>
+                <li><strong>Kaapelointi (Routing):</strong> Vedä johdot seinien vierustoja pitkin. Teippaa (Gaffa) oviaukot ja kulkureitit kompastumisen estämiseksi.</li>
+                <li><strong>Virrat (Power Sequence):</strong>
+                    <ul>
+                        <li><strong>Päälle:</strong> Ensin Mikseri -> Sitten Vahvistimet/Kaiuttimet. (Estää "POKS"-äänen).</li>
+                        <li><strong>Pois:</strong> Ensin Vahvistimet/Kaiuttimet -> Sitten Mikseri.</li>
+                    </ul>
+                </li>
+                <li><strong>Gain Staging (Tasojen säätö):</strong>
+                    <ul>
+                        <li>Vahvistimet nollissa.</li>
+                        <li>Mikserin Master Fader nollaan (Unity/0dB).</li>
+                        <li>Soita musiikkia tai puhu mikkiin. Paina PFL (Solo).</li>
+                        <li>Säädä Gain-nupista mittari n. 0dB tasolle.</li>
+                        <li>Nosta kanavaliuku ylös (L/R routing päälle).</li>
+                        <li>Vasta lopuksi: Nosta kaiuttimien volume sopivalle tasolle.</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h2>Häiriöiden & Kierron (Feedback) Poisto</h2>
+            <p>Kierto syntyy, kun ääni menee mikistä kaiuttimeen, takaisin mikkiin ja taas kaiuttimeen - luuppi vahvistuu kunnes se vinkuu.</p>
+            
+            <div class="card-grid">
+                <div class="card" style="border-color: var(--danger);">
+                    <h3>1. Geometria & Sijoittelu</h3>
+                    <p>Paras tapa estää kiertoa. Pidä mikrofoni kaukana pääkaiuttimista. Aseta monitorikaiutin mikrofonin "kuolleeseen kulmaan" (herttakuvioisessa mikissä suoraan taakse).</p>
+                </div>
+                <div class="card">
+                    <h3>2. "Ringing Out" (Vinkumisen poisto)</h3>
+                    <p>Nosta mikin gainia hitaasti, kunnes se alkaa hieman "soida" (yleensä tietty taajuus). Etsi tämä taajuus graafisella EQ:lla ja leikkaa sitä varovasti. Näin saat lisää "Gain Before Feedback" -varaa.</p>
+                </div>
+                <div class="card" style="border-color: var(--warning);">
+                    <h3>3. Älä "Kuppaa" Mikkiä!</h3>
+                    <p>Jos laulaja pitää kädellä kiinni mikrofonin pallosta ("Cupping"), suuntakuviosta tulee pallo (Omni). Se poimii äänet joka suunnasta ja kierto alkaa välittömästi. Pidä kiinni vain varresta.</p>
+                </div>
+            </div>
+
+            <h2>Kaiuttimien Toimintaperiaatteet</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Dynaaminen Kaiutin</h3>
+                    <p>Yleisin tyyppi. Puhekela liikkuu magneettikentässä ja liikuttaa kartiota.</p>
+                    <p><strong>Edut:</strong> Kestävä, edullinen, hyvä bassotoisto, suuri äänenpaine.</p>
+                </div>
+                <div class="card">
+                    <h3>Elektrostaattinen</h3>
+                    <p>Ohut kalvo on jännitteisten staattorien välissä. Koko kalvo liikkuu tasaisesti.</p>
+                    <p><strong>Edut:</strong> Äärimmäisen nopea ja tarkka transienttitoisto. Pieni särö.</p>
+                    <p><strong>Haitat:</strong> Kallis, tarvitsee erikoisvahvistimen, heikko basso (vaatii usein subbarin).</p>
+                </div>
+            </div>
+
+            <h2>Kotelotyypit (Miten basso syntyy?)</h2>
+            <ul>
+                <li><strong>Suljettu (Sealed/Acoustic Suspension):</strong> Ilmatiivis kotelo. Tarkka ja tiukka basso, mutta vaatii paljon tehoa. Loiva basson vaimeneminen.</li>
+                <li><strong>Bassorefleksi (Reflex):</strong> Kotelossa on putki/aukko. Hyödyntää elementin takasäteilyn ja virittää sen vahvistamaan bassoa. Tehokkaampi, mutta basso voi olla "löysä" ja vaimenee jyrkästi.</li>
+                <li><strong>Transmissiolinja:</strong> Pitkä "labyrintti" kotelon sisällä. Erittäin syvä basso.</li>
+                <li><strong>Torvi (Horn):</strong> Akustinen muuntaja. Suuri hyötysuhde ja suuntaavuus. Käytetään PA-yläpäissä.</li>
+            </ul>
+
+            <h2>Kuulokkeet</h2>
+            <table class="table">
+                <tr>
+                    <th>Tyyppi</th>
+                    <th>Ominaisuus</th>
+                    <th>Käyttö</th>
+                </tr>
+                <tr>
+                    <td><strong>Suljettu (Circumaural)</strong></td>
+                    <td>Kupit peittävät korvan ja ovat umpinaiset. Eristää äänen. Basso korostuu (painekammio).</td>
+                    <td>Äänitys (ei vuoda mikkiin), Meluisa ympäristö.</td>
+                </tr>
+                <tr>
+                    <td><strong>Avoin (Open-back)</strong></td>
+                    <td>Kupit ovat ritilää. Kalvo liikkuu vapaasti.</td>
+                    <td>Miksaus, Masterointi. Luonnollisin ääni ja leveä stereokuva.</td>
+                </tr>
+                <tr>
+                    <td><strong>Vastamelu (ANC)</strong></td>
+                    <td>Mikrofonit kuuntelevat ympäristöä ja syöttävät vastavaiheista ääntä.</td>
+                    <td>Lentokone, toimisto. Ei sovellu kriittiseen työhön (värittää ääntä).</td>
+                </tr>
+                <tr>
+                    <td><strong>Luujohde</strong></td>
+                    <td>Johtaa äänen poskiluuta pitkin sisäkorvaan. Korvat jäävät auki.</td>
+                    <td>Urheilu, kommunikaatio. Basso puuttuu.</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- OSA 6: DANTE & VERKOT -->
+        <section id="network" class="section">
+            <h1>6. Dante & Verkot</h1>
+            <p>Tässä syventävät tiedot Danten, Bluetoothin ja tietoverkkojen toiminnasta.</p>
+
+            <h2>Dante - Audio over IP</h2>
+            <div class="card">
+                <h3>Mistä on kyse?</h3>
+                <p>Ennen vedettiin ranteen paksuista kaukokaapelia (Multicore). Nyt vedetään ohut verkkokaapeli (CAT6). Dante kuljettaa 512 kanavaa pakkaamatonta ääntä yhdessä johdossa reitittimien ja kytkimien läpi.</p>
+            </div>
+
+            <h2>Sanakirja</h2>
+            <table class="table">
+                <tr>
+                    <th>Termi</th>
+                    <th>Selitys</th>
+                </tr>
+                <tr>
+                    <td><strong>Controller</strong></td>
+                    <td>Tietokoneohjelma, joka on "virtuaalinen kytkentäpaneeli". Piirrät viivan lähettäjästä (Mikki) vastaanottajaan (Mikseri).</td>
+                </tr>
+                <tr>
+                    <td><strong>PTP Clock</strong></td>
+                    <td>"Kapellimestari". Verkko valitsee automaattisesti yhden laitteen johtajaksi. Kaikki muut marssivat sen tahtiin mikrosekunnin tarkkuudella.</td>
+                </tr>
+                <tr>
+                    <td><strong>Unicast</strong></td>
+                    <td>Kuin puhelu. Lähetän äänen vain sinulle. Kuormittaa laitetta, jos moni haluaa kuulla saman asian.</td>
+                </tr>
+                <tr>
+                    <td><strong>Multicast</strong></td>
+                    <td>Kuin radiolähetys. Lähetän äänen kerran "ilmoille" (kytkimelle), ja kaikki halukkaat voivat kuunnella sitä. Käytä tätä, jos signaali jaetaan moneen paikkaan.</td>
+                </tr>
+                <tr>
+                    <td><strong>UDP</strong></td>
+                    <td>Nopea internet-protokolla. Dante käyttää tätä. Se on kuin huutaminen torilla: viesti menee nopeasti perille, mutta ei ole takuuta kuuliko vastaanottaja. (TCP on kuin kirjattu kirje: hidas mutta varma).</td>
+                </tr>
+            </table>
+
+            <h2>Langaton Ääni (Bluetooth)</h2>
+            <p>Bluetooth on radiotaajuusaaltoja hyödyntävä tiedonsiirtotapa. Äänensiirrossa esiintyy aina <strong>latenssia</strong> (viivettä), joka johtuu äänen pakkaamisesta ja purkamisesta.</p>
+            
+            <div class="card-grid">
+                <div class="card" style="border-color: var(--warning);">
+                    <h3>Latenssi (Viive)</h3>
+                    <p>Vaihtelee 34–300 ms välillä. Tähän vaikuttaa BT-versio, koodekki ja häiriötekijät. <strong>Ei sovellu live-soittoon</strong>, koska ääni tulee myöhässä.</p>
+                </div>
+                <div class="card">
+                    <h3>Versiot & Kantama</h3>
+                    <p><strong>BT 5.0</strong> toi suuren harppauksen: 2 Mbps kaista, jopa 240m kantama ja pienempi virrankulutus. Mahdollistaa myös <em>Dual Audio</em> -toiminnon (kahdet kuulokkeet).</p>
+                </div>
+                <div class="card" style="border-color: var(--accent);">
+                    <h3>Auracast (BT 5.2)</h3>
+                    <p>Mahdollistaa "äänilähetyksen". Yksi lähde (esim. TV tai infonäyttö) voi lähettää ääntä rajattomaan määrään kuulokkeita samanaikaisesti. Tärkeä saavutettavuudelle.</p>
+                </div>
+                <div class="card">
+                    <h3>Koodekit & Laatu</h3>
+                    <p>Vakiokoodekit pakkaavat ääntä häviöllisesti. <strong>Qualcomm AptX Lossless</strong> (vaatii BT 5.3) mahdollistaa CD-tasoisen äänen ilman häviötä.</p>
+                </div>
+            </div>
+
+            <h2>Tietoverkot ja Internet-protokollat</h2>
+            <p>Dante-verkko toimii samalla periaatteella kuin Internet, mutta suljetussa ympäristössä. Näiden termien ymmärtäminen auttaa hahmottamaan, miksi verkko voi ruuhkautua.</p>
+
+            <table class="table">
+                <tr>
+                    <th>Termi</th>
+                    <th>Selitys</th>
+                </tr>
+                <tr>
+                    <td><strong>Internet & IP</strong></td>
+                    <td>Maailmanlaajuinen verkkojen verkko. Tietokoneet keskustelevat IP-osoitteiden avulla. Dante käyttää samoja osoitteita (Layer 3), joten ääni voi kulkea reitittimien läpi.</td>
+                </tr>
+                <tr>
+                    <td><strong>Kaistanleveys (Bandwidth)</strong></td>
+                    <td>Verkon "putken paksuus" (Mbps). Kertoo, kuinka paljon dataa siirtyy sekunnissa. Dante-kanava vie n. 1.5 Mbps. Gigabit-verkkoon mahtuu satoja kanavia.</td>
+                </tr>
+                <tr>
+                    <td><strong>Ping & Latenssi</strong></td>
+                    <td>Aika, joka kuluu viestin menoon ja paluuseen (Round Trip Time). Mitataan <strong>ping</strong>-komennolla (ICMP Echo Request). Jos ping on korkea, ääni pätkii tai katkeaa.</td>
+                </tr>
+            </table>
+
+            <div class="info-box" style="border-left-color: var(--success);">
+                <h3>Yhteenveto: Miksi Dante ei toimi tavallisessa Internetissä?</h3>
+                <p>Vaikka Dante käyttää Internet-protokollia (IP/UDP), se vaatii toimiakseen <strong>mikrosekuntien</strong> tarkkuutta (PTP Clock). Tavallisessa julkisessa internetissä latenssi (Ping) ja sen vaihtelu (Jitter) ovat liian suuria, jotta reaaliaikainen monikanavaääni pysyisi synkassa ilman pätkimistä.</p>
+            </div>
+
+        </section>
+
+        <!-- OSA 7: SIGNAALIREITITYS (STUDIO) -->
+        <section id="routing" class="section">
+            <h1>7. Signaalireititys (Studio)</h1>
+            <p>Hämeenpuiston Studion reitityskaavio ALUSTAVA.</p>
+
+            <div class="studio-diagram">
+                <!-- 1. SOITTOTILA -->
+                <div class="routing-block">
+                    <div class="routing-title"><i class="fa-solid fa-microphone"></i> 1. SOITTOTILA (LIVE ROOM)</div>
+                    <div class="routing-flow" style="align-items: flex-start;">
+                        <div class="r-node hw" style="margin-right: 15px; margin-top: 25px;">MIKROFONIT</div>
+                        <div class="r-arrow" style="margin-top: 25px;">&rarr;</div>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <div class="r-node hw" style="background: #2a2a2a;">RASIA A <span style="font-size:10px; color:#aaa; font-weight:normal;">(10 In / 2 Out)</span></div>
+                            <div class="r-node hw" style="background: #2a2a2a;">RASIA B <span style="font-size:10px; color:#aaa; font-weight:normal;">(10 In / 2 Out)</span></div>
+                            <div class="r-node hw" style="background: #2a2a2a;">RASIA C <span style="font-size:10px; color:#aaa; font-weight:normal;">(10 In / 2 Out)</span></div>
+                            <div class="r-node hw" style="background: #2a2a2a;">RASIA D <span style="font-size:10px; color:#aaa; font-weight:normal;">(10 In / 2 Out)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. PATCHBAY & ETUASTEET (JAETTU) -->
+                <div class="routing-block">
+                    <div class="routing-title"><i class="fa-solid fa-plug"></i> 2. PATCHBAY & ETUASTEET (KYTKENTÄ)</div>
+                    
+                    <!-- REITTI A: AUDIENT -->
+                    <div class="sub-routing">
+                        <span class="sub-label">A) Perusraidat (Audient ASP800 / ASP880)</span>
+                        <div class="routing-flow">
+                            <div class="r-node patch">PATCHBAY OUT</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node patch">VÄLIJOHTO</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw">AUDIENT MIC IN<br>(Ch 1-16)</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw">TASCAM<br>(Ch 1-16)</div>
+                        </div>
+                    </div>
+
+                    <!-- REITTI B: OUTBOARD PREAMPS -->
+                    <div class="sub-routing">
+                        <span class="sub-label">B) Erilliset Etuasteet (Outboard)</span>
+                        
+                        <!-- UA 6176 -->
+                        <div class="routing-flow" style="margin-bottom: 8px;">
+                            <div class="r-node patch">PATCHBAY OUT</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw" style="border-color: var(--accent);">UA 6176</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw">TASCAM (Ch 17)</div>
+                        </div>
+
+                        <!-- ISA 220 (1) -->
+                        <div class="routing-flow" style="margin-bottom: 8px;">
+                            <div class="r-node patch">PATCHBAY OUT</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw" style="border-color: var(--info);">ISA 220 (1)</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw">TASCAM (Ch 18)</div>
+                        </div>
+
+                        <!-- ISA 220 (2) -->
+                        <div class="routing-flow">
+                            <div class="r-node patch">PATCHBAY OUT</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw" style="border-color: var(--info);">ISA 220 (2)</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node hw">TASCAM (Ch 19)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. INTERFACE/MIXER -->
+                <div class="routing-block">
+                    <div class="routing-title"><i class="fa-solid fa-server"></i> 3. TASCAM SONICVIEW (INTERFACE)</div>
+                    <div class="routing-flow">
+                        <div class="r-node hw">INPUTS 1-19</div>
+                        <div class="r-arrow">&rarr;</div>
+                        <div class="r-node hw">USB AUDIO</div>
+                        <div class="r-arrow">&rarr;</div>
+                        <div class="r-node sw">TIETOKONE (MAC)</div>
+                    </div>
+                </div>
+
+                <!-- 4. SOFTWARE (PRO TOOLS) -->
+                <div class="routing-block">
+                    <div class="routing-title"><i class="fa-solid fa-laptop-code"></i> 4. PRO TOOLS (TYÖNKULKU)</div>
+                    
+                    <div class="routing-flow" style="margin-bottom: 20px;">
+                        <div class="r-node sw">I/O SETUP<br>(Määritä tulot)</div>
+                        <div class="r-arrow">&rarr;</div>
+                        <div class="r-node track">AUDIO TRACK<br>(Input: Tascam X)</div>
+                    </div>
+
+                    <div class="sub-routing" style="border-left-color: var(--danger);">
+                        <span class="sub-label" style="color: var(--danger);">Äänitysreititys (Print Track)</span>
+                        <div class="routing-flow">
+                            <div class="r-node track">AUDIO TRACKS<br>(Kaikki raidat)</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node sw" style="border-color: #fff; color: #fff;">BUS: "RECBUS"</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node track" style="border-color: var(--danger); color: var(--danger);">AUX/AUDIO: "REC"<br>(Master Print)</div>
+                            <div class="r-arrow">&rarr;</div>
+                            <div class="r-node sw">MASTER FADER</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SANASTO -->
+        <section id="glossary" class="section">
+            <h1>Sanasto ja Lyhenteet</h1>
+            <p>Laaja sanasto pdf-materiaalista ja kurssin termeistä. Aakkosjärjestyksessä.</p>
+            <div class="glossary-grid">
+                <div class="glossary-item"><span class="glossary-term">Aallonpituus</span> Äänen fyysinen pituus (λ = c/f). Vaikuttaa akustointiin ja diffraktioon.</div>
+                <div class="glossary-item"><span class="glossary-term">AD-muunnin</span> Laite, joka muuntaa analogisen signaalin digitaaliseksi (näytteistys).</div>
+                <div class="glossary-item"><span class="glossary-term">Algoritmi</span> Laskukaava, jolla digitaalista ääntä käsitellään (esim. kaiku).</div>
+                <div class="glossary-item"><span class="glossary-term">Alias</span> Digitaalinen virheääni, jos näytteenottotaajuus on liian matala.</div>
+                <div class="glossary-item"><span class="glossary-term">AoIP</span> Audio over IP. Ääni tietoverkossa (Dante).</div>
+                <div class="glossary-item"><span class="glossary-term">Balansoitu</span> Kytkentätapa, jossa häiriöt kumoutuvat (XLR, TRS).</div>
+                <div class="glossary-item"><span class="glossary-term">Balansoimaton</span> Kytkentätapa, joka on altis häiriöille (TS, RCA).</div>
+                <div class="glossary-item"><span class="glossary-term">Bittisyvyys</span> Resoluutio (16/24-bit). Vaikuttaa dynamiikkaan.</div>
+                <div class="glossary-item"><span class="glossary-term">BNC</span> Bajonettiliitin, käytetään Word Clock -synkroniin ja antenneissa.</div>
+                <div class="glossary-item"><span class="glossary-term">CAT5e/6</span> Verkkokaapelistandardit. Dante vaatii vähintään CAT5e.</div>
+                <div class="glossary-item"><span class="glossary-term">D-Sub (DB25)</span> Moninapaliitin, joka kuljettaa 8 kanavaa ääntä yhdessä liittimessä.</div>
+                <div class="glossary-item"><span class="glossary-term">dBu</span> Analoginen jänniteyksikkö (0.775V).</div>
+                <div class="glossary-item"><span class="glossary-term">dBFS</span> Digitaalinen desibeli (Full Scale). 0 on maksimi.</div>
+                <div class="glossary-item"><span class="glossary-term">DSP</span> Digital Signal Processor. Erikoispiiri äänenkäsittelyyn (ei kuormita CPU:ta).</div>
+                <div class="glossary-item"><span class="glossary-term">Hertsi (Hz)</span> Taajuuden yksikkö (värähdystä sekunnissa).</div>
+                <div class="glossary-item"><span class="glossary-term">Huonemoodi</span> Tilassa seisova aalto, joka korostaa/vaimentaa bassoja radikaalisti.</div>
+                <div class="glossary-item"><span class="glossary-term">Impedanssi (Z)</span> Vaihtovirran vastus (Ohmeina). Tärkeä sovituksessa.</div>
+                <div class="glossary-item"><span class="glossary-term">Induktio</span> Sähkövirran syntyminen magneettikentän muutoksesta (Dynaaminen mikki).</div>
+                <div class="glossary-item"><span class="glossary-term">Jitter</span> Digitaalisen kellon huojunta. Sumentaa ääntä.</div>
+                <div class="glossary-item"><span class="glossary-term">Kapasitanssi</span> Kyky varastoida sähkövarausta (Kondensaattorimikki).</div>
+                <div class="glossary-item"><span class="glossary-term">Koodekki</span> Ohjelma/laite, joka pakkaa/purkaa ääntä (esim. MP3, AAC).</div>
+                <div class="glossary-item"><span class="glossary-term">Kompressori</span> Laite, joka tasoittaa dynamiikkaa (hiljaiset kovemmalle, kovat hiljemmalle).</div>
+                <div class="glossary-item"><span class="glossary-term">Latenssi</span> Viive signaalitiessä (ms).</div>
+                <div class="glossary-item"><span class="glossary-term">Limitteri</span> Kompressori, jonka suhde on ääretön. Estää signaalin ylityksen.</div>
+                <div class="glossary-item"><span class="glossary-term">MIDI</span> Musical Instrument Digital Interface. Nuottidataa, ei ääntä.</div>
+                <div class="glossary-item"><span class="glossary-term">Nyquist</span> Teoreema: Näytteenottotaajuus oltava > 2x korkein taajuus.</div>
+                <div class="glossary-item"><span class="glossary-term">Phantom</span> +48V virta kondensaattorimikeille.</div>
+                <div class="glossary-item"><span class="glossary-term">Puskurimuisti</span> (Buffer). Väliaikainen varasto audiolle. Pieni=pieni viive, Iso=vakaa toisto.</div>
+                <div class="glossary-item"><span class="glossary-term">PTP</span> Precision Time Protocol. Verkkokelloprotokolla Danten synkronointiin.</div>
+                <div class="glossary-item"><span class="glossary-term">RT60</span> Jälkikaiunta-aika (-60dB vaimeneminen).</div>
+                <div class="glossary-item"><span class="glossary-term">S/PDIF</span> Sony/Philips Digital Interface. Kuluttajatason digiliitäntä (RCA/Optinen).</div>
+                <div class="glossary-item"><span class="glossary-term">SPL</span> Sound Pressure Level. Akustinen äänenpaine.</div>
+                <div class="glossary-item"><span class="glossary-term">TPACK</span> Technological Pedagogical Content Knowledge. Opettajan tietomalli.</div>
+                <div class="glossary-item"><span class="glossary-term">USB-C</span> Liitäntätyyppi. Voi kuljettaa dataa, kuvaa ja virtaa.</div>
+                <div class="glossary-item"><span class="glossary-term">Vaimennus (Pad)</span> Kytkin, joka laskee signaalin tasoa (esim. -20dB) estääkseen särön.</div>
+                <div class="glossary-item"><span class="glossary-term">Vapaakenttävaste</span> Kaiuttimen vaste kaiuttomassa tilassa.</div>
+                <div class="glossary-item"><span class="glossary-term">XLR</span> Balansoitu liitin, yleisin mikkikaapeli.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => {
+               if(link.getAttribute('onclick').includes(sectionId)) {
+                   link.classList.add('active');
+               } 
+            });
+        }
+    </script>
+</body>
+</html>
